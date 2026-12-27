@@ -39,3 +39,7 @@ downloads the version named in `go.mod` first.
 Lessons are in `course/`. After an edit, `go test .` checks that every solution
 passes, every starter fails, and every example runs. A push to `main` runs the
 same tests on both architectures and publishes a new image.
+
+## License
+
+[MIT](LICENSE)
