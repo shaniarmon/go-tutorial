@@ -1,0 +1,55 @@
+<p><code>go</code> before a call runs it concurrently in a goroutine. Goroutines are cheap; a program can have hundreds of thousands. When <code>main</code> returns, the program ends, even if others are still running.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+func main() {
+	started := time.Now()
+	var group sync.WaitGroup
+	for id := range 3 {
+		group.Go(func() {
+			time.Sleep(100 * time.Millisecond)
+			fmt.Println("finished", id)
+		})
+	}
+	group.Wait()
+	fmt.Println("together:", time.Since(started).Round(10*time.Millisecond))
+}
+</pre>
+<h2>Channels</h2>
+<p>A channel passes values and also synchronizes. <code>select</code> waits for whichever of several channel operations is ready first.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	numbers := make(chan int) // unbuffered
+	go func() {
+		defer close(numbers)
+		for number := range 3 {
+			numbers &lt;- number
+		}
+	}()
+	for number := range numbers { // ends when the channel is closed
+		fmt.Println("got", number)
+	}
+
+	select {
+	case &lt;-time.After(50 * time.Millisecond):
+		fmt.Println("gave up waiting")
+	case &lt;-make(chan int): // never ready
+	}
+}
+</pre>
+<h2>Leaks</h2>
+<p>A goroutine blocked forever is never cleaned up in ordinary use. Before you write <code>go</code>, know how that goroutine will end.</p>
+<div class="note"><p><strong>If you know Java:</strong> goroutines are close to virtual threads, and a channel resembles a <code>BlockingQueue</code> that can be closed. There is no handle to a goroutine and no way to interrupt one from outside.</p></div>

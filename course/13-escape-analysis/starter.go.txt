@@ -1,0 +1,9 @@
+package exercise
+
+import "fmt"
+
+// AppendLabel appends name=value to buffer and returns the result.
+// It must not allocate when buffer has enough room.
+func AppendLabel(buffer []byte, name string, value int) []byte {
+	return append(buffer, []byte(fmt.Sprintf("%s=%d", name, value))...)
+}

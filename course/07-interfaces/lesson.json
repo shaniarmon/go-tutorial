@@ -1,0 +1,6 @@
+{"title":"Interfaces","stage":"Everyday Go","summary":"Small contracts that any type can satisfy without saying so.",
+"task":"<p>Write <code>LineCounter</code>, an <code>io.Writer</code> that passes everything on to another writer and counts the newlines that were actually written.</p>",
+"revisit":["05-structs"],
+"hints":["Your <code>Write</code> should call the inner writer’s <code>Write</code> and return exactly what it returned.","The inner writer may accept only part of the data. Count newlines in <code>data[:written]</code>, using <code>bytes.Count</code>."],
+"quiz":[{"ask":"How does a type declare that it implements an interface?","options":["With <code>implements</code>","By registering it","It doesn’t; having the methods is enough"],"answer":2,"why":"Interfaces are satisfied implicitly, even by types written before the interface was."},
+{"ask":"Where is an interface usually best defined?","options":["Beside the code that uses it","Beside each implementation"],"answer":0,"why":"The consumer knows which few methods it needs. This keeps interfaces small and avoids dependencies."}]}

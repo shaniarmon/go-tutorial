@@ -1,0 +1,8 @@
+package exercise
+
+import "iter"
+
+// Filter yields the values for which keep returns true.
+func Filter[T any](values iter.Seq[T], keep func(T) bool) iter.Seq[T] {
+	return values
+}

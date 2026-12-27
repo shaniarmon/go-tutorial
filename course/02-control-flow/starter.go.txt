@@ -1,0 +1,7 @@
+package exercise
+
+// CollatzSteps counts the steps from number down to 1.
+// It returns -1 if number is below 1.
+func CollatzSteps(number int) int {
+	return 0
+}

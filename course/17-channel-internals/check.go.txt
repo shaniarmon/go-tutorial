@@ -1,0 +1,78 @@
+package exercise
+
+import (
+	"sync"
+	"testing"
+	"testing/synctest"
+)
+
+func TestOrderAndClose(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		queue := NewQueue[int](3)
+		go func() {
+			for number := range 10 {
+				queue.Send(number)
+			}
+			queue.Close()
+		}()
+		for want := range 10 {
+			if got, ok := queue.Receive(); got != want || !ok {
+				t.Fatalf("Receive = %d, %v; want %d, true", got, ok, want)
+			}
+		}
+		if got, ok := queue.Receive(); got != 0 || ok {
+			t.Errorf("Receive after closing = %d, %v; want 0, false", got, ok)
+		}
+	})
+}
+
+func TestSendBlocksWhileFull(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		queue := NewQueue[string](2)
+		queue.Send("one")
+		queue.Send("two")
+		sent := make(chan bool, 1)
+		go func() {
+			queue.Send("three")
+			sent <- true
+		}()
+		synctest.Wait() // until that goroutine is blocked or done
+		if len(sent) != 0 {
+			t.Error("Send returned although the queue was full")
+		}
+		for _, want := range []string{"one", "two", "three"} {
+			if got, _ := queue.Receive(); got != want {
+				t.Errorf("Receive = %q, want %q", got, want)
+			}
+		}
+		<-sent
+	})
+}
+
+func TestCloseWakesReceivers(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		queue := NewQueue[int](1)
+		var receivers sync.WaitGroup
+		for range 3 {
+			receivers.Go(func() {
+				if _, ok := queue.Receive(); ok {
+					t.Error("Receive returned true from a closed, empty queue")
+				}
+			})
+		}
+		synctest.Wait()
+		queue.Close()
+		receivers.Wait()
+	})
+}
+
+func TestSendAfterClosePanics(t *testing.T) {
+	queue := NewQueue[int](1)
+	queue.Close()
+	defer func() {
+		if recover() == nil {
+			t.Error("Send on a closed queue did not panic")
+		}
+	}()
+	queue.Send(1)
+}

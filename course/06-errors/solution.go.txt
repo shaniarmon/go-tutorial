@@ -1,0 +1,20 @@
+package exercise
+
+import (
+	"errors"
+	"fmt"
+	"strconv"
+)
+
+var ErrOutOfRange = errors.New("port must be from 1 to 65535")
+
+func ParsePort(text string) (int, error) {
+	port, err := strconv.Atoi(text)
+	if err != nil {
+		return 0, fmt.Errorf("parse port %q: %w", text, err)
+	}
+	if port < 1 || port > 65535 {
+		return 0, fmt.Errorf("parse port %q: %w", text, ErrOutOfRange)
+	}
+	return port, nil
+}

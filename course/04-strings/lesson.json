@@ -1,0 +1,5 @@
+{"title":"Strings, bytes and runes","stage":"Basics","summary":"Why len(\"é\") is 2, and how to handle text safely.",
+"task":"<p>Write <code>IsPalindrome</code>. It reports whether the text reads the same both ways, ignoring case and anything that is not a letter or digit. It must work for non-English text.</p>",
+"hints":["Loop over the string with <code>range</code> to get runes. <code>unicode.IsLetter</code>, <code>unicode.IsDigit</code> and <code>unicode.ToLower</code> do the filtering.","Collect the kept runes in a <code>[]rune</code>, then compare each one with its mirror at <code>len(kept)-1-index</code>."],
+"quiz":[{"ask":"What is <code>len(\"é\")</code>, with é stored as one code point?","options":["1","2","It depends on the locale"],"answer":1,"why":"<code>len</code> counts bytes, and that code point takes two bytes in UTF-8."},
+{"ask":"What does <code>range</code> over a string give you?","options":["Bytes and their positions","Runes and the byte position where each starts","Characters as strings"],"answer":1,"why":"It decodes UTF-8 as it goes, so positions can jump by more than one."}]}

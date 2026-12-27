@@ -1,0 +1,59 @@
+package exercise
+
+import (
+	"slices"
+	"testing"
+)
+
+func names(objects []*Object) []string {
+	var all []string
+	for _, object := range objects {
+		all = append(all, object.Name)
+	}
+	return all
+}
+
+func collect(t *testing.T, heap *Heap, wantFreed int, wantLeft ...string) {
+	t.Helper()
+	if freed := heap.Collect(); freed != wantFreed {
+		t.Errorf("Collect freed %d objects, want %d", freed, wantFreed)
+	}
+	if left := names(heap.Objects); !slices.Equal(left, wantLeft) {
+		t.Errorf("left on the heap: %q, want %q", left, wantLeft)
+	}
+}
+
+func TestCollect(t *testing.T) {
+	a, b, c, d := &Object{Name: "a"}, &Object{Name: "b"}, &Object{Name: "c"}, &Object{Name: "d"}
+	a.References = []*Object{b}
+	b.References = []*Object{a} // a reachable cycle
+	c.References = []*Object{d, a}
+	d.References = []*Object{c} // an unreachable cycle that points at live objects
+	heap := &Heap{Objects: []*Object{a, c, b, d}, Roots: []*Object{a}}
+
+	collect(t, heap, 2, "a", "b")
+	collect(t, heap, 0, "a", "b")
+
+	a.References = nil // b is garbage now
+	collect(t, heap, 1, "a")
+
+	heap.Roots = nil
+	collect(t, heap, 1)
+}
+
+func TestLongChain(t *testing.T) {
+	heap := &Heap{}
+	var next *Object
+	for range 100_000 {
+		object := &Object{}
+		if next != nil {
+			object.References = []*Object{next}
+		}
+		heap.Objects = append(heap.Objects, object)
+		next = object
+	}
+	heap.Roots = []*Object{next, next}
+	if freed := heap.Collect(); freed != 0 {
+		t.Errorf("freed %d objects of a reachable chain", freed)
+	}
+}

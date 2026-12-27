@@ -1,0 +1,43 @@
+<p>A slice is a view of a run of elements in an array. It has a length, <code>len</code>, and a capacity, <code>cap</code>, which is how far it can grow before it needs a new array.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+func main() {
+	primes := []int{2, 3, 5}
+	primes = append(primes, 7, 11)
+	fmt.Println(primes[1:3], len(primes)) // from index 1 up to, not including, 3
+
+	ages := map[string]int{"Ada": 36, "Grace": 85}
+	ages["Linus"] = 21
+	delete(ages, "Ada")
+
+	if age, ok := ages["Ada"]; !ok {
+		fmt.Println("no Ada, got", age)
+	}
+	for _, name := range slices.Sorted(maps.Keys(ages)) {
+		fmt.Println(name, ages[name])
+	}
+}
+</pre>
+<h2>Slices share memory</h2>
+<p>Slicing does not copy. Two slices of the same array see each other’s writes. Use <code>slices.Clone</code> when you need your own copy.</p>
+<pre class="run">
+package main
+
+import "fmt"
+
+func main() {
+	original := []int{1, 2, 3, 4}
+	view := original[:2]
+	view[0] = 99
+	fmt.Println(original) // changed through the view
+}
+</pre>
+<p>Reading from a nil map works. Writing to one panics, so create maps with <code>make(map[string]int)</code> or a literal first.</p>
+<div class="note"><p><strong>If you know Java:</strong> think of a slice as an <code>ArrayList</code> whose length travels with each reference instead of living in the shared object.</p></div>

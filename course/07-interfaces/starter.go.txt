@@ -1,0 +1,13 @@
+package exercise
+
+import "io"
+
+// A LineCounter passes writes on to Inner and counts newlines.
+type LineCounter struct {
+	Inner io.Writer
+	Lines int
+}
+
+func (l *LineCounter) Write(data []byte) (int, error) {
+	return 0, nil
+}

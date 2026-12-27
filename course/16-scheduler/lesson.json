@@ -1,0 +1,6 @@
+{"title":"The scheduler","stage":"Internals","summary":"How many goroutines share a few threads: G, M, P and work stealing.",
+"task":"<p>Write the heart of work stealing. <code>Next</code> returns the goroutine a processor should run: from its own queue first, then from the global queue, then by stealing. Stealing takes half of a victim’s queue, rounded up, from the front. The first stolen one runs now and the rest join the thief’s queue.</p>",
+"revisit":["10-goroutines","03-slices-maps"],
+"hints":["Take from the front with <code>first := queue[0]; queue = queue[1:]</code>. Do the three sources in order and return as soon as one has work.","Half rounded up is <code>(len(victim.Queue) + 1) / 2</code>. Skip the processor itself when you look for victims, and append a <em>copy</em> of the stolen part to your own queue."],
+"quiz":[{"ask":"What does <code>GOMAXPROCS</code> limit?","options":["The number of goroutines","The number of threads running Go code at the same moment","Memory use"],"answer":1,"why":"It sets the number of Ps. Threads blocked in system calls do not count against it."},
+{"ask":"A goroutine waits on a network read. What happens to its thread?","options":["It waits too","It goes on to run other goroutines"],"answer":1,"why":"The goroutine is parked and the network poller makes it runnable when data arrives."}]}

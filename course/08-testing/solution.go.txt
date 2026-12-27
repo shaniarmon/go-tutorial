@@ -1,0 +1,21 @@
+package exercise
+
+import "fmt"
+
+func CheckAbs(abs func(int) int) error {
+	tests := []struct{ input, want int }{
+		{0, 0},
+		{1, 1},
+		{-1, 1},
+		{42, 42},
+		{-42, 42},
+		{1_000_000_007, 1_000_000_007},
+		{-1_000_000_007, 1_000_000_007},
+	}
+	for _, test := range tests {
+		if got := abs(test.input); got != test.want {
+			return fmt.Errorf("abs(%d) = %d, want %d", test.input, got, test.want)
+		}
+	}
+	return nil
+}

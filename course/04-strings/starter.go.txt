@@ -1,0 +1,7 @@
+package exercise
+
+// IsPalindrome reports whether text reads the same both ways,
+// ignoring case and everything except letters and digits.
+func IsPalindrome(text string) bool {
+	return false
+}

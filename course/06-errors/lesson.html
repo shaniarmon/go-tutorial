@@ -1,0 +1,38 @@
+<p>An error is a value with one method: <code>Error() string</code>. Functions that can fail return one last, and <code>nil</code> means success.</p>
+<pre class="run">
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+)
+
+func readSettings(path string) ([]byte, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read settings: %w", err)
+	}
+	return content, nil
+}
+
+func main() {
+	_, err := readSettings("missing.toml")
+	fmt.Println(err)
+	fmt.Println("is it missing?", errors.Is(err, fs.ErrNotExist))
+
+	var pathError *fs.PathError
+	if errors.As(err, &amp;pathError) {
+		fmt.Println("which file?", pathError.Path)
+	}
+}
+</pre>
+<h2>Look inside, don’t compare text</h2>
+<ul>
+<li><code>errors.Is(err, target)</code> asks whether a particular error is anywhere in the chain.</li>
+<li><code>errors.As(err, &target)</code> finds an error of a particular type and stores it, so you can read its fields.</li>
+<li><code>errors.Join</code> combines several errors into one.</li>
+</ul>
+<p>Handle an error once: either deal with it or return it with context. Logging and returning produces the same failure twice.</p>
+<div class="note"><p><strong>If you know Java:</strong> <code>%w</code> is like passing a <code>cause</code> to an exception. Nothing unwinds by itself; the <code>if err != nil</code> is the control flow. Errors carry no stack trace, so the context you add is what you will debug with.</p></div>

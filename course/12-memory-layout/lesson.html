@@ -1,0 +1,58 @@
+<p>Go values are laid out flat. A struct holds its fields in the order you wrote them, with padding so each field sits at an address that suits its size. The compiler does not reorder fields.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"unsafe"
+)
+
+type Loose struct {
+	ready bool  // 1 byte, then 7 of padding
+	total int64 // 8 bytes
+	level bool  // 1 byte, then 7 of padding
+}
+
+type Tight struct {
+	total int64
+	ready bool
+	level bool // 6 bytes of padding at the end
+}
+
+func main() {
+	var loose Loose
+	fmt.Println(unsafe.Sizeof(loose), unsafe.Sizeof(Tight{}))
+	fmt.Println("total starts at byte", unsafe.Offsetof(loose.total))
+	fmt.Println("string:", unsafe.Sizeof(""), "slice:", unsafe.Sizeof([]int{}))
+}
+</pre>
+<h2>Headers</h2>
+<table>
+<tr><th>Type</th><th>What the variable holds (64-bit)</th></tr>
+<tr><td><code>string</code></td><td>pointer, length: 16 bytes</td></tr>
+<tr><td><code>[]T</code></td><td>pointer, length, capacity: 24 bytes</td></tr>
+<tr><td><code>map</code>, <code>chan</code></td><td>one pointer to a runtime structure: 8 bytes</td></tr>
+<tr><td>interface</td><td>type information, data pointer: 16 bytes</td></tr>
+</table>
+<p>Passing a slice copies 24 bytes. The callee can change your elements, but not your length.</p>
+<h2>How append grows</h2>
+<p>When there is no room, the runtime allocates a new array. Capacity doubles up to 256 elements, then the growth factor eases down toward 1.25. The result is rounded up to one of the allocator’s size classes.</p>
+<pre class="run">
+package main
+
+import "fmt"
+
+func main() {
+	var numbers []int
+	last := -1
+	for number := range 3000 {
+		numbers = append(numbers, number)
+		if cap(numbers) != last {
+			last = cap(numbers)
+			fmt.Print(last, " ")
+		}
+	}
+	fmt.Println()
+}
+</pre>
+<p>The exact numbers are an implementation detail and change between releases. If you know the final size, <code>make([]int, 0, size)</code> avoids all of it. The code is in <code>nextslicecap</code>, in <code>runtime/slice.go</code>.</p>

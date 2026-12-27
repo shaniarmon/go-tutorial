@@ -1,0 +1,54 @@
+<p>Tests live beside the code in files ending in <code>_test.go</code>. A test is a function named <code>TestSomething</code> that takes a <code>*testing.T</code>. There are no assertions to learn; write an <code>if</code> and a message that says what you got and what you wanted.</p>
+<pre>
+func TestDouble(t *testing.T) {
+	tests := []struct {
+		name  string
+		input int
+		want  int
+	}{
+		{"zero", 0, 0},
+		{"negative", -2, -4},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := Double(test.input); got != test.want {
+				t.Errorf("Double(%d) = %d, want %d", test.input, got, test.want)
+			}
+		})
+	}
+}
+</pre>
+<p>That is the usual shape: a table of cases, one loop, one subtest per case.</p>
+<h2>Benchmarks</h2>
+<p>A benchmark repeats the work until the timing is steady. Normally you use <code>go test -bench=. -benchmem</code>. You can also call it from a program:</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"strconv"
+	"testing"
+)
+
+func main() {
+	withSprint := testing.Benchmark(func(b *testing.B) {
+		for b.Loop() {
+			_ = fmt.Sprint(12345)
+		}
+	})
+	withItoa := testing.Benchmark(func(b *testing.B) {
+		for b.Loop() {
+			_ = strconv.Itoa(12345)
+		}
+	})
+	fmt.Println("Sprint", withSprint, withSprint.MemString())
+	fmt.Println("Itoa  ", withItoa, withItoa.MemString())
+}
+</pre>
+<h2>Also built in</h2>
+<ul>
+<li><code>go test -race</code> finds data races.</li>
+<li><code>go test -cover</code> reports coverage.</li>
+<li><code>go test -fuzz=FuzzName</code> generates inputs that try to break your code.</li>
+<li><code>testing/synctest</code> runs concurrent code with a fake clock.</li>
+</ul>

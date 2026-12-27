@@ -1,0 +1,6 @@
+{"title":"Testing","stage":"Everyday Go","summary":"Table tests, helpful failures, benchmarks and fuzzing.",
+"task":"<p>Turn the tables: write <code>CheckAbs</code>, which tests someone else’s absolute-value function. Return an error for a broken one and <code>nil</code> for a correct one. Your check will be tried on several subtly broken versions.</p>",
+"revisit":["06-errors"],
+"hints":["Make a table of inputs and expected results, loop over it, and return <code>fmt.Errorf(\"abs(%d) = %d, want %d\", …)</code> on the first mismatch.","Think about where bugs hide: zero, one, minus one, and large values both ways."],
+"quiz":[{"ask":"What is the difference between <code>t.Error</code> and <code>t.Fatal</code>?","options":["Only Fatal marks the test as failed","Fatal also stops this test immediately","Error is for benchmarks"],"answer":1,"why":"Prefer <code>Error</code> so one run shows every problem. Use <code>Fatal</code> when continuing makes no sense."},
+{"ask":"Which command runs only tests whose names match “Parse”?","options":["<code>go test -run Parse</code>","<code>go test Parse</code>","<code>go run -test Parse</code>"],"answer":0,"why":"<code>-run</code> takes a regular expression. <code>-bench</code> does the same for benchmarks."}]}

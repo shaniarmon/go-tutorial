@@ -1,0 +1,31 @@
+<p>A string is a read-only sequence of bytes, usually UTF-8 text. A <code>rune</code> is one Unicode code point, and is another name for <code>int32</code>.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"strings"
+	"unicode/utf8"
+)
+
+func main() {
+	word := "héllo"
+	fmt.Println(len(word), utf8.RuneCountInString(word))
+	fmt.Println(word[1])         // one byte, as a number
+	fmt.Printf("%c\n", []rune(word)[1])
+
+	for position, letter := range "né!" {
+		fmt.Printf("%d %c\n", position, letter)
+	}
+
+	var builder strings.Builder
+	for number := range 3 {
+		fmt.Fprintf(&amp;builder, "[%d]", number)
+	}
+	fmt.Println(builder.String())
+}
+</pre>
+<h2>Building strings</h2>
+<p>Strings cannot be changed, so <code>+=</code> in a loop copies everything each time. Use <code>strings.Builder</code>, or <code>strings.Join</code> for a slice you already have. The benchmark in your scratchpad shows the difference.</p>
+<p>Converting between <code>string</code> and <code>[]byte</code> normally copies, which keeps the string safe from later writes.</p>
+<div class="note"><p><strong>If you know Java:</strong> <code>==</code> compares the contents of strings. There is no separate <code>equals</code>, and a string is never nil.</p></div>

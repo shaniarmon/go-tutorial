@@ -1,0 +1,42 @@
+package exercise
+
+import (
+	"slices"
+	"testing"
+)
+
+func isEven(number int) bool { return number%2 == 0 }
+
+func TestFilter(t *testing.T) {
+	got := slices.Collect(Filter(slices.Values([]int{1, 2, 3, 4, 6}), isEven))
+	if want := []int{2, 4, 6}; !slices.Equal(got, want) {
+		t.Errorf("even numbers = %v, want %v", got, want)
+	}
+	words := slices.Collect(Filter(slices.Values([]string{"go", "", "fun"}), func(word string) bool { return word != "" }))
+	if want := []string{"go", "fun"}; !slices.Equal(words, want) {
+		t.Errorf("non-empty words = %q, want %q", words, want)
+	}
+}
+
+func TestStopsWhenTheCallerStops(t *testing.T) {
+	produced := 0
+	endless := func(yield func(int) bool) {
+		for number := 0; ; number++ {
+			produced++
+			if produced > 1000 {
+				t.Fatal("Filter kept reading after the caller stopped")
+			}
+			if !yield(number) {
+				return
+			}
+		}
+	}
+	for number := range Filter(endless, isEven) {
+		if number == 4 {
+			break
+		}
+	}
+	if produced != 5 {
+		t.Errorf("Filter read %d values to reach 4, want 5", produced)
+	}
+}

@@ -1,0 +1,47 @@
+package exercise
+
+import (
+	"slices"
+	"testing"
+)
+
+func expectNext(t *testing.T, scheduler *Scheduler, id int, want string, wantOK bool) {
+	t.Helper()
+	if got, ok := scheduler.Next(id); got != want || ok != wantOK {
+		t.Errorf("Next(%d) = %q, %v; want %q, %v", id, got, ok, want, wantOK)
+	}
+}
+
+func TestLocalThenGlobal(t *testing.T) {
+	scheduler := &Scheduler{
+		Global:     []string{"g1", "g2"},
+		Processors: []*Processor{{Queue: []string{"a1"}}, {Queue: []string{"b1"}}},
+	}
+	expectNext(t, scheduler, 0, "a1", true)
+	expectNext(t, scheduler, 0, "g1", true)
+	expectNext(t, scheduler, 1, "b1", true)
+	expectNext(t, scheduler, 1, "g2", true)
+	expectNext(t, scheduler, 0, "", false)
+}
+
+func TestStealsHalf(t *testing.T) {
+	thief, victim := &Processor{}, &Processor{Queue: []string{"v1", "v2", "v3", "v4", "v5"}}
+	scheduler := &Scheduler{Processors: []*Processor{thief, {}, victim}}
+	expectNext(t, scheduler, 0, "v1", true)
+	if want := []string{"v2", "v3"}; !slices.Equal(thief.Queue, want) {
+		t.Errorf("the thief's queue is %q, want %q", thief.Queue, want)
+	}
+	if want := []string{"v4", "v5"}; !slices.Equal(victim.Queue, want) {
+		t.Errorf("the victim's queue is %q, want %q", victim.Queue, want)
+	}
+	thief.Queue = append(thief.Queue, "new")
+	if want := []string{"v4", "v5"}; !slices.Equal(victim.Queue, want) {
+		t.Errorf("adding to the thief's queue changed the victim's to %q; do they share an array?", victim.Queue)
+	}
+}
+
+func TestStealsTheOnlyOne(t *testing.T) {
+	scheduler := &Scheduler{Processors: []*Processor{{Queue: []string{"last"}}, {}}}
+	expectNext(t, scheduler, 1, "last", true)
+	expectNext(t, scheduler, 0, "", false)
+}

@@ -1,0 +1,6 @@
+{"title":"Memory layout","stage":"Internals","summary":"What structs, strings and slices look like in memory, and how append really grows.",
+"task":"<p>Two fixes. Reorder the fields of <code>Event</code> so it takes 24 bytes instead of 40. Then fix <code>SplitAt</code>, whose first result can overwrite the second when someone appends to it. Do not copy the elements.</p>",
+"revisit":["03-slices-maps","05-structs"],
+"hints":["Put the 8-byte fields first, then the 4-byte one, then the single bytes. Padding only appears where a field has to be aligned.","A slice expression can set the capacity too: <code>values[low:high:limit]</code> has capacity <code>limit-low</code>. With no spare capacity, <code>append</code> has to move to a new array."],
+"quiz":[{"ask":"On a 64-bit machine, what is <code>unsafe.Sizeof</code> of a slice holding a million ints?","options":["8,000,000","24","8"],"answer":1,"why":"A slice value is three words: pointer, length and capacity. The elements are elsewhere."},
+{"ask":"You append one element to a slice with <code>len</code> 3 and <code>cap</code> 4. Where is it written?","options":["Into the existing array","Into a new array"],"answer":0,"why":"There is room, so nothing moves. Every slice sharing that array can see the write."}]}

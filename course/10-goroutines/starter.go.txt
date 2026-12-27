@@ -1,0 +1,11 @@
+package exercise
+
+// ParallelMap applies work to every input, running at most limit
+// calls at once, and returns the results in input order.
+func ParallelMap[In, Out any](inputs []In, limit int, work func(In) Out) []Out {
+	results := make([]Out, len(inputs))
+	for index, input := range inputs {
+		results[index] = work(input)
+	}
+	return results
+}

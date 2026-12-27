@@ -1,0 +1,20 @@
+package exercise
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestUnique(t *testing.T) {
+	input := []string{"go", "is", "go", "fun", "is", "go"}
+	before := slices.Clone(input)
+	if got, want := Unique(input), []string{"go", "is", "fun"}; !slices.Equal(got, want) {
+		t.Errorf("Unique(%q) = %q, want %q", before, got, want)
+	}
+	if !slices.Equal(input, before) {
+		t.Errorf("Unique changed its input to %q", input)
+	}
+	if got := Unique(nil); len(got) != 0 {
+		t.Errorf("Unique(nil) = %q, want nothing", got)
+	}
+}

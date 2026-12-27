@@ -1,0 +1,57 @@
+package exercise
+
+import "sync"
+
+type Queue[T any] struct {
+	mutex   sync.Mutex
+	changed *sync.Cond
+	buffer  []T
+	head    int
+	count   int
+	closed  bool
+}
+
+func NewQueue[T any](size int) *Queue[T] {
+	queue := &Queue[T]{buffer: make([]T, size)}
+	queue.changed = sync.NewCond(&queue.mutex)
+	return queue
+}
+
+func (q *Queue[T]) Send(value T) {
+	q.mutex.Lock()
+	defer q.mutex.Unlock()
+	for q.count == len(q.buffer) && !q.closed {
+		q.changed.Wait()
+	}
+	if q.closed {
+		panic("send on closed queue")
+	}
+	q.buffer[(q.head+q.count)%len(q.buffer)] = value
+	q.count++
+	q.changed.Broadcast()
+}
+
+func (q *Queue[T]) Receive() (T, bool) {
+	q.mutex.Lock()
+	defer q.mutex.Unlock()
+	for q.count == 0 && !q.closed {
+		q.changed.Wait()
+	}
+	var zero T
+	if q.count == 0 {
+		return zero, false
+	}
+	value := q.buffer[q.head]
+	q.buffer[q.head] = zero // let the garbage collector have it
+	q.head = (q.head + 1) % len(q.buffer)
+	q.count--
+	q.changed.Broadcast()
+	return value, true
+}
+
+func (q *Queue[T]) Close() {
+	q.mutex.Lock()
+	defer q.mutex.Unlock()
+	q.closed = true
+	q.changed.Broadcast()
+}

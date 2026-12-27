@@ -1,0 +1,43 @@
+package exercise
+
+import (
+	"context"
+	"errors"
+)
+
+type Query func(ctx context.Context) (string, error)
+
+func First(ctx context.Context, queries ...Query) (string, error) {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	type result struct {
+		answer string
+		err    error
+	}
+	results := make(chan result)
+	for _, query := range queries {
+		go func() {
+			answer, err := query(ctx)
+			results <- result{answer, err}
+		}()
+	}
+
+	var answer string
+	var found bool
+	var failures []error
+	for range queries {
+		received := <-results
+		switch {
+		case received.err != nil:
+			failures = append(failures, received.err)
+		case !found:
+			answer, found = received.answer, true
+			cancel()
+		}
+	}
+	if found {
+		return answer, nil
+	}
+	return "", errors.Join(append(failures, errors.New("no query succeeded"))...)
+}

@@ -1,0 +1,6 @@
+{"title":"Generics and iterators","stage":"Everyday Go","summary":"Type parameters, constraints, and functions you can range over.",
+"task":"<p>Write <code>Filter</code>, which yields only the values that <code>keep</code> accepts. It must be lazy: when the caller stops early, stop reading the input.</p>",
+"revisit":["07-interfaces"],
+"hints":["An <code>iter.Seq[T]</code> is a <code>func(yield func(T) bool)</code>. Return a function of that shape and loop over <code>values</code> inside it.","<code>yield</code> returns false when the caller’s loop has ended. Return at once when it does."],
+"quiz":[{"ask":"In <code>func Sum[T ~int | ~float64](values []T) T</code>, what does the <code>~</code> add?","options":["Approximate comparison","Types defined from int or float64, such as <code>type Meters float64</code>","Pointers to those types"],"answer":1,"why":"<code>~float64</code> means any type whose underlying type is float64."},
+{"ask":"What happens if an iterator keeps calling <code>yield</code> after it returned false?","options":["The program panics","The extra values are ignored","The loop starts again"],"answer":0,"why":"The loop body is over, and the runtime reports the broken iterator with a panic."}]}

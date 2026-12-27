@@ -1,0 +1,55 @@
+package exercise
+
+import (
+	"context"
+	"errors"
+	"sync/atomic"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func answerAfter(delay time.Duration, answer string, running *atomic.Int32) Query {
+	return func(ctx context.Context) (string, error) {
+		running.Add(1)
+		defer running.Add(-1)
+		select {
+		case <-time.After(delay):
+			return answer, nil
+		case <-ctx.Done():
+			return "", ctx.Err()
+		}
+	}
+}
+
+func fail(err error) Query {
+	return func(context.Context) (string, error) { return "", err }
+}
+
+func TestFirstSuccessWins(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var running atomic.Int32
+		started := time.Now()
+		got, err := First(t.Context(),
+			answerAfter(time.Hour, "slow", &running),
+			fail(errors.New("broken")),
+			answerAfter(time.Second, "fast", &running))
+		if got != "fast" || err != nil {
+			t.Errorf("First = %q, %v; want \"fast\", nil", got, err)
+		}
+		if elapsed := time.Since(started); elapsed != time.Second {
+			t.Errorf("First took %v, want 1s: are the slower queries cancelled?", elapsed)
+		}
+		if running.Load() != 0 {
+			t.Errorf("%d queries were still running when First returned", running.Load())
+		}
+	})
+}
+
+func TestAllFailuresAreReported(t *testing.T) {
+	errOne, errTwo := errors.New("one"), errors.New("two")
+	_, err := First(t.Context(), fail(errOne), fail(errTwo))
+	if !errors.Is(err, errOne) || !errors.Is(err, errTwo) {
+		t.Errorf("error = %v, want both failures in it", err)
+	}
+}

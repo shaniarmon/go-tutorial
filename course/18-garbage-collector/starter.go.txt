@@ -1,0 +1,20 @@
+package exercise
+
+// An Object is one allocation and the objects it points to.
+type Object struct {
+	Name       string
+	References []*Object
+	marked     bool
+}
+
+// A Heap holds every allocated object, and the roots.
+type Heap struct {
+	Objects []*Object
+	Roots   []*Object
+}
+
+// Collect removes unreachable objects from Objects, keeping the order
+// of the rest, and returns how many it freed.
+func (h *Heap) Collect() int {
+	return 0
+}

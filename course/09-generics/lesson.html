@@ -1,0 +1,61 @@
+<p>Type parameters go in square brackets. A constraint, which is an interface, says what the type must support. The compiler usually works out the type arguments.</p>
+<pre class="run">
+package main
+
+import (
+	"cmp"
+	"fmt"
+	"strconv"
+)
+
+func Largest[T cmp.Ordered](first T, rest ...T) T {
+	for _, value := range rest {
+		first = max(first, value)
+	}
+	return first
+}
+
+func Map[In, Out any](values []In, convert func(In) Out) []Out {
+	converted := make([]Out, 0, len(values))
+	for _, value := range values {
+		converted = append(converted, convert(value))
+	}
+	return converted
+}
+
+func main() {
+	fmt.Println(Largest(3, 9, 4), Largest("go", "gopher"))
+	fmt.Printf("%q\n", Map([]int{1, 2}, strconv.Itoa))
+}
+</pre>
+<h2>Ranging over functions</h2>
+<p>An iterator is a function that hands each value to <code>yield</code>. Your loop body becomes <code>yield</code>; <code>break</code> makes it return false. Because values are produced on demand, a sequence can be endless.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"iter"
+)
+
+func Fibonacci() iter.Seq[int] {
+	return func(yield func(int) bool) {
+		current, next := 0, 1
+		for yield(current) {
+			current, next = next, current+next
+		}
+	}
+}
+
+func main() {
+	for number := range Fibonacci() {
+		if number &gt; 50 {
+			break
+		}
+		fmt.Print(number, " ")
+	}
+	fmt.Println()
+}
+</pre>
+<p>Reach for generics for containers and for algorithms that ignore the element type. If you only need to call a method, an ordinary interface is simpler.</p>
+<div class="note"><p><strong>If you know Java:</strong> types are not erased. A <code>[]int</code> holds real ints with no boxing. Iterators are close to lazy streams, pushed by the producer.</p></div>

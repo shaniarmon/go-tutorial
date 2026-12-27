@@ -1,0 +1,17 @@
+package exercise
+
+import (
+	"bytes"
+	"io"
+)
+
+type LineCounter struct {
+	Inner io.Writer
+	Lines int
+}
+
+func (l *LineCounter) Write(data []byte) (int, error) {
+	written, err := l.Inner.Write(data)
+	l.Lines += bytes.Count(data[:written], []byte("\n"))
+	return written, err
+}

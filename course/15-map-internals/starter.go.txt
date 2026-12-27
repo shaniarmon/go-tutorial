@@ -1,0 +1,60 @@
+package exercise
+
+type state uint8
+
+const (
+	empty state = iota
+	used
+	deleted // a tombstone
+)
+
+type slot struct {
+	state state
+	key   string
+	value int
+}
+
+// A Table is a fixed-size hash table that handles collisions by
+// stepping to the next slot.
+type Table struct {
+	slots []slot
+	hash  func(string) uint64
+}
+
+func NewTable(size int, hash func(string) uint64) *Table {
+	return &Table{slots: make([]slot, size), hash: hash}
+}
+
+// Set stores value under key, replacing any earlier value.
+func (t *Table) Set(key string, value int) {
+	size := uint64(len(t.slots))
+	start := t.hash(key) % size
+	free := -1
+	for step := range size {
+		index := (start + step) % size
+		current := &t.slots[index]
+		if current.state == used && current.key == key {
+			current.value = value
+			return
+		}
+		if current.state != used && free < 0 {
+			free = int(index) // reuse the first tombstone or empty slot
+		}
+		if current.state == empty {
+			break
+		}
+	}
+	if free < 0 {
+		panic("table is full")
+	}
+	t.slots[free] = slot{used, key, value}
+}
+
+// Get returns the value under key and whether it is there.
+func (t *Table) Get(key string) (int, bool) {
+	return 0, false
+}
+
+// Delete removes key if it is there.
+func (t *Table) Delete(key string) {
+}

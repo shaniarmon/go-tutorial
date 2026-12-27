@@ -1,0 +1,13 @@
+package exercise
+
+import "iter"
+
+func Filter[T any](values iter.Seq[T], keep func(T) bool) iter.Seq[T] {
+	return func(yield func(T) bool) {
+		for value := range values {
+			if keep(value) && !yield(value) {
+				return
+			}
+		}
+	}
+}

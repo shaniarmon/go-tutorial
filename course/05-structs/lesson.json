@@ -1,0 +1,5 @@
+{"title":"Structs, methods and pointers","stage":"Basics","summary":"Your own types, and when a method needs a pointer.",
+"task":"<p>Finish <code>Stopwatch</code>. <code>Add</code> records a lap, <code>Total</code> sums the laps, and <code>Reset</code> clears them. The zero value must be ready to use. Decide which receivers need to be pointers.</p>",
+"hints":["A method with a value receiver works on a copy, so its changes disappear. Look at the <code>*</code> in <code>func (s *Stopwatch) …</code>.","Laps can live in a <code>[]time.Duration</code> field. A nil slice is already a valid empty list."],
+"quiz":[{"ask":"A method declared as <code>func (c Counter) Increment() { c.count++ }</code> is called on a variable. What changes?","options":["The variable’s count","Nothing the caller can see","It does not compile"],"answer":1,"why":"The receiver is a copy. Use <code>func (c *Counter)</code> to change the original."},
+{"ask":"Is it safe to return <code>&account</code> where <code>account</code> is a local variable?","options":["No, it will dangle","Yes"],"answer":1,"why":"The compiler sees that the variable outlives the function and puts it on the heap."}]}

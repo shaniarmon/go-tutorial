@@ -1,0 +1,26 @@
+package exercise
+
+import "time"
+
+// A Stopwatch adds up laps. The zero value is ready to use.
+type Stopwatch struct {
+	// Add your fields here.
+}
+
+// Add records one lap.
+func (s Stopwatch) Add(lap time.Duration) {
+}
+
+// Laps returns how many laps were recorded.
+func (s Stopwatch) Laps() int {
+	return 0
+}
+
+// Total returns the sum of all laps.
+func (s Stopwatch) Total() time.Duration {
+	return 0
+}
+
+// Reset forgets every lap.
+func (s Stopwatch) Reset() {
+}

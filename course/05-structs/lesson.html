@@ -1,0 +1,33 @@
+<p>A struct groups fields. Methods are functions with a receiver written before the name. There are no classes and no inheritance.</p>
+<pre class="run">
+package main
+
+import "fmt"
+
+type Account struct {
+	Owner   string
+	balance int // lower case: private to the package
+}
+
+func (a *Account) Deposit(amount int) { a.balance += amount } // changes a
+func (a Account) Balance() int        { return a.balance }    // only reads
+
+type SavingsAccount struct {
+	Account // embedded: its fields and methods are promoted
+	Rate    float64
+}
+
+func main() {
+	savings := SavingsAccount{Account: Account{Owner: "Ada"}, Rate: 0.02}
+	savings.Deposit(100)
+	fmt.Println(savings.Owner, savings.Balance())
+
+	copied := savings // assignment copies the whole struct
+	copied.Deposit(900)
+	fmt.Println(savings.Balance(), copied.Balance())
+}
+</pre>
+<h2>Value or pointer receiver?</h2>
+<p>Use a pointer when the method changes the value, when the struct is large, or when it holds something that must not be copied, such as a <code>sync.Mutex</code>. If one method needs a pointer, give all of them pointers.</p>
+<p>Pointers have no arithmetic. Go adds <code>&</code> and <code>*</code> for you in method calls, so <code>savings.Deposit(100)</code> works on a plain variable.</p>
+<div class="note"><p><strong>If you know Java:</strong> a struct variable <em>is</em> the object, not a reference to it. Embedding looks like inheritance, but it is composition: a <code>SavingsAccount</code> cannot be passed where an <code>Account</code> is expected.</p></div>

@@ -1,0 +1,35 @@
+package exercise
+
+type Processor struct {
+	Queue []string
+}
+
+type Scheduler struct {
+	Global     []string
+	Processors []*Processor
+}
+
+func (s *Scheduler) Next(id int) (string, bool) {
+	self := s.Processors[id]
+	if len(self.Queue) > 0 {
+		first := self.Queue[0]
+		self.Queue = self.Queue[1:]
+		return first, true
+	}
+	if len(s.Global) > 0 {
+		first := s.Global[0]
+		s.Global = s.Global[1:]
+		return first, true
+	}
+	for _, victim := range s.Processors {
+		if victim == self || len(victim.Queue) == 0 {
+			continue
+		}
+		half := (len(victim.Queue) + 1) / 2
+		stolen := victim.Queue[:half]
+		victim.Queue = victim.Queue[half:]
+		self.Queue = append([]string(nil), stolen[1:]...)
+		return stolen[0], true
+	}
+	return "", false
+}

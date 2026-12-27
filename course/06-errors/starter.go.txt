@@ -1,0 +1,11 @@
+package exercise
+
+import "errors"
+
+// ErrOutOfRange means a number is not a valid port.
+var ErrOutOfRange = errors.New("port must be from 1 to 65535")
+
+// ParsePort converts text to a port number.
+func ParsePort(text string) (int, error) {
+	return 0, nil
+}

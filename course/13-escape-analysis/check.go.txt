@@ -1,0 +1,21 @@
+package exercise
+
+import "testing"
+
+func TestAppendLabel(t *testing.T) {
+	if got, want := string(AppendLabel([]byte("top "), "cpu", -42)), "top cpu=-42"; got != want {
+		t.Errorf("AppendLabel = %q, want %q", got, want)
+	}
+}
+
+func TestAppendLabelDoesNotAllocate(t *testing.T) {
+	buffer := make([]byte, 0, 64)
+	name, value := "requests", 123456
+	allocations := testing.AllocsPerRun(1000, func() {
+		buffer = AppendLabel(buffer[:0], name, value)
+		value++
+	})
+	if allocations != 0 {
+		t.Errorf("AppendLabel made %.0f allocations per call, want 0", allocations)
+	}
+}

@@ -1,0 +1,44 @@
+package exercise
+
+import "testing"
+
+// Every key of the same length collides.
+func byLength(key string) uint64 { return uint64(len(key)) }
+
+func expect(t *testing.T, table *Table, key string, want int, wantOK bool) {
+	t.Helper()
+	if got, ok := table.Get(key); got != want || ok != wantOK {
+		t.Errorf("Get(%q) = %d, %v; want %d, %v", key, got, ok, want, wantOK)
+	}
+}
+
+func TestSetAndGet(t *testing.T) {
+	table := NewTable(8, byLength)
+	table.Set("ada", 1)
+	table.Set("bob", 2) // collides with ada
+	table.Set("ada", 3)
+	expect(t, table, "ada", 3, true)
+	expect(t, table, "bob", 2, true)
+	expect(t, table, "eve", 0, false)
+}
+
+func TestDeleteKeepsLaterKeysReachable(t *testing.T) {
+	table := NewTable(8, byLength)
+	table.Set("ada", 1)
+	table.Set("bob", 2)
+	table.Set("eve", 3)
+	table.Delete("bob")
+	table.Delete("nobody")
+	expect(t, table, "bob", 0, false)
+	expect(t, table, "eve", 3, true)
+	table.Set("eve", 4) // must update, not add a second copy
+	table.Delete("eve")
+	expect(t, table, "eve", 0, false)
+}
+
+func TestWrapsAround(t *testing.T) {
+	table := NewTable(4, byLength)
+	table.Set("abc", 1)
+	table.Set("xyz", 2) // the last slot is taken, so this goes to slot 0
+	expect(t, table, "xyz", 2, true)
+}

@@ -1,0 +1,13 @@
+package exercise
+
+func MinMax(numbers ...int) (smallest, largest int, ok bool) {
+	if len(numbers) == 0 {
+		return 0, 0, false
+	}
+	smallest, largest = numbers[0], numbers[0]
+	for _, number := range numbers {
+		smallest = min(smallest, number)
+		largest = max(largest, number)
+	}
+	return smallest, largest, true
+}

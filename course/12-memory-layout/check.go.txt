@@ -1,0 +1,39 @@
+package exercise
+
+import (
+	"reflect"
+	"slices"
+	"testing"
+	"unsafe"
+)
+
+func TestEventIsSmall(t *testing.T) {
+	if size := unsafe.Sizeof(Event{}); size != 24 {
+		t.Errorf("Event takes %d bytes, want 24", size)
+	}
+	want := map[string]reflect.Kind{
+		"Urgent": reflect.Bool, "Timestamp": reflect.Int64, "Kind": reflect.Uint8,
+		"Source": reflect.Int64, "Handled": reflect.Bool, "Count": reflect.Int32,
+	}
+	event := reflect.TypeFor[Event]()
+	for name, kind := range want {
+		if field, ok := event.FieldByName(name); !ok || field.Type.Kind() != kind {
+			t.Errorf("Event should still have a field %s of type %s", name, kind)
+		}
+	}
+}
+
+func TestSplitAt(t *testing.T) {
+	values := []int{1, 2, 3, 4}
+	before, after := SplitAt(values, 2)
+	if !slices.Equal(before, []int{1, 2}) || !slices.Equal(after, []int{3, 4}) {
+		t.Fatalf("SplitAt = %v, %v; want [1 2], [3 4]", before, after)
+	}
+	if &before[0] != &values[0] || &after[0] != &values[2] {
+		t.Error("SplitAt copied the elements")
+	}
+	_ = append(before, 99)
+	if !slices.Equal(after, []int{3, 4}) {
+		t.Errorf("appending to the first part changed the second to %v", after)
+	}
+}

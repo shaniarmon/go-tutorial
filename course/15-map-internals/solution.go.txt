@@ -1,0 +1,77 @@
+package exercise
+
+type state uint8
+
+const (
+	empty state = iota
+	used
+	deleted
+)
+
+type slot struct {
+	state state
+	key   string
+	value int
+}
+
+type Table struct {
+	slots []slot
+	hash  func(string) uint64
+}
+
+func NewTable(size int, hash func(string) uint64) *Table {
+	return &Table{slots: make([]slot, size), hash: hash}
+}
+
+func (t *Table) Set(key string, value int) {
+	size := uint64(len(t.slots))
+	start := t.hash(key) % size
+	free := -1
+	for step := range size {
+		index := (start + step) % size
+		current := &t.slots[index]
+		if current.state == used && current.key == key {
+			current.value = value
+			return
+		}
+		if current.state != used && free < 0 {
+			free = int(index)
+		}
+		if current.state == empty {
+			break
+		}
+	}
+	if free < 0 {
+		panic("table is full")
+	}
+	t.slots[free] = slot{used, key, value}
+}
+
+// find returns the slot holding key, or nil.
+func (t *Table) find(key string) *slot {
+	size := uint64(len(t.slots))
+	start := t.hash(key) % size
+	for step := range size {
+		current := &t.slots[(start+step)%size]
+		if current.state == empty {
+			return nil
+		}
+		if current.state == used && current.key == key {
+			return current
+		}
+	}
+	return nil
+}
+
+func (t *Table) Get(key string) (int, bool) {
+	if found := t.find(key); found != nil {
+		return found.value, true
+	}
+	return 0, false
+}
+
+func (t *Table) Delete(key string) {
+	if found := t.find(key); found != nil {
+		*found = slot{state: deleted}
+	}
+}

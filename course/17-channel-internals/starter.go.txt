@@ -1,0 +1,36 @@
+package exercise
+
+import "sync"
+
+// A Queue behaves like a buffered channel.
+type Queue[T any] struct {
+	mutex   sync.Mutex
+	changed *sync.Cond // signalled after every change
+	buffer  []T        // used as a ring
+	head    int        // position of the oldest value
+	count   int        // values in the buffer
+	closed  bool
+}
+
+// NewQueue makes a queue that holds up to size values. Size is at least 1.
+func NewQueue[T any](size int) *Queue[T] {
+	queue := &Queue[T]{buffer: make([]T, size)}
+	queue.changed = sync.NewCond(&queue.mutex)
+	return queue
+}
+
+// Send adds value, waiting while the queue is full.
+// It panics if the queue is closed.
+func (q *Queue[T]) Send(value T) {
+}
+
+// Receive removes the oldest value, waiting while the queue is empty.
+// It returns false once the queue is closed and empty.
+func (q *Queue[T]) Receive() (T, bool) {
+	var zero T
+	return zero, false
+}
+
+// Close says that no more values will be sent.
+func (q *Queue[T]) Close() {
+}

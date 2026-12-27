@@ -1,0 +1,39 @@
+package exercise
+
+import (
+	"slices"
+	"sync/atomic"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func TestOrderAndLimit(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var running, peak atomic.Int32
+		started := time.Now()
+		got := ParallelMap([]int{5, 4, 3, 2, 1, 0}, 3, func(number int) int {
+			now := running.Add(1)
+			for highest := peak.Load(); now > highest && !peak.CompareAndSwap(highest, now); highest = peak.Load() {
+			}
+			time.Sleep(time.Second)
+			running.Add(-1)
+			return number * number
+		})
+		if want := []int{25, 16, 9, 4, 1, 0}; !slices.Equal(got, want) {
+			t.Errorf("results = %v, want %v", got, want)
+		}
+		if peak.Load() > 3 {
+			t.Errorf("%d calls ran at once, the limit is 3", peak.Load())
+		}
+		if elapsed := time.Since(started); elapsed != 2*time.Second {
+			t.Errorf("six one-second jobs, three at a time, took %v; want 2s", elapsed)
+		}
+	})
+}
+
+func TestNoInputs(t *testing.T) {
+	if got := ParallelMap(nil, 4, func(number int) int { return number }); len(got) != 0 {
+		t.Errorf("no inputs gave %v", got)
+	}
+}

@@ -1,0 +1,35 @@
+<p>Stack memory is free to reclaim: it goes away when the function returns. Heap memory costs an allocation now and garbage collection later. The compiler keeps a value on the stack when it can prove nothing refers to it after the function ends. Otherwise the value <em>escapes</em> to the heap.</p>
+<p>The compiler will explain its decisions with <code>go build -gcflags=-m</code>. This example is built that way:</p>
+<pre class="run" data-mode="escape">
+package main
+
+type point struct{ x, y int }
+
+//go:noinline
+func stays() int {
+	p := &amp;point{1, 2} // only used here
+	return p.x + p.y
+}
+
+//go:noinline
+func escapes() *point {
+	p := point{3, 4} // the caller keeps it
+	return &amp;p
+}
+
+func main() {
+	println(stays(), escapes().x)
+}
+</pre>
+<h2>Common reasons to escape</h2>
+<ul>
+<li>A pointer to it is returned, or stored somewhere that lives longer.</li>
+<li>It is passed as an interface to code the compiler cannot see through, as with <code>fmt</code>.</li>
+<li>A closure that outlives the function captures it.</li>
+<li>It is very large, or its size is only known at run time.</li>
+</ul>
+<h2>Stacks that move</h2>
+<p>A goroutine starts with a stack of about 2 KB. When it runs out, the runtime allocates one twice as big and copies the old one over. That is why goroutines are cheap, and why deep recursion works up to a large limit.</p>
+<h2>Measure first</h2>
+<p><code>testing.AllocsPerRun</code> and <code>go test -benchmem</code> count allocations. Only chase them in code that a profile shows is hot.</p>
+<div class="note"><p><strong>If you know Java:</strong> the JVM also does escape analysis, at run time in the JIT. Go does it when compiling, so you can read the result, and it applies from the first call.</p></div>

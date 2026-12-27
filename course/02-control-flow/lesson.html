@@ -1,0 +1,44 @@
+<p><code>for</code> is the only loop. It covers counting, while-style conditions, endless loops, and ranging over things.</p>
+<pre class="run">
+package main
+
+import "fmt"
+
+func main() {
+	for index := range 3 { // 0, 1, 2
+		fmt.Println("index", index)
+	}
+
+	power := 1
+	for power &lt; 100 { // a while loop
+		power *= 2
+	}
+
+	switch {
+	case power &gt; 1000:
+		fmt.Println("huge")
+	case power &gt; 100:
+		fmt.Println("over a hundred:", power)
+	default:
+		fmt.Println("small")
+	}
+}
+</pre>
+<h2>A statement before the condition</h2>
+<p><code>if</code> and <code>switch</code> can start with a short statement. Its variables live only inside that block, which keeps names tidy: <code>if value, ok := lookup(key); ok { … }</code>.</p>
+<h2>defer</h2>
+<p><code>defer</code> schedules a call for when the function returns, however it returns. Put cleanup right beside the thing it cleans up. The arguments are evaluated straight away, not later.</p>
+<pre class="run">
+package main
+
+import "fmt"
+
+func main() {
+	step := 1
+	defer fmt.Println("deferred with step", step)
+	step = 2
+	defer fmt.Println("deferred with step", step)
+	fmt.Println("working")
+}
+</pre>
+<div class="note"><p><strong>If you know Java:</strong> <code>defer</code> does the job of <code>finally</code> and try-with-resources, but it belongs to the function, not the block. A <code>defer</code> inside a long loop piles up until the function ends.</p></div>

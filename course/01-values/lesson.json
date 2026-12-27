@@ -1,0 +1,5 @@
+{"title":"Values and functions","stage":"Basics","summary":"Variables, zero values and functions that return more than one thing.",
+"task":"<p>Write <code>MinMax</code>. It takes any number of ints and returns the smallest, the largest, and whether there were any numbers at all.</p>",
+"hints":["Inside the function, <code>numbers</code> is an ordinary slice, so <code>len(numbers) == 0</code> tells you it was called with nothing.","Start both results at <code>numbers[0]</code>, then loop with <code>for _, number := range numbers</code>. The built-ins <code>min</code> and <code>max</code> help."],
+"quiz":[{"ask":"What does <code>var count int</code> hold before you assign to it?","options":["0","nil","Whatever was in memory","It does not compile"],"answer":0,"why":"Every Go variable starts at its type’s zero value. For numbers that is 0."},
+{"ask":"Where can you use <code>:=</code>?","options":["Anywhere","Only inside functions","Only at package level"],"answer":1,"why":"At package level every statement starts with a keyword such as <code>var</code>, <code>const</code> or <code>func</code>."}]}

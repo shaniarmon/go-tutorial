@@ -1,0 +1,17 @@
+package exercise
+
+// Event should take 24 bytes. Keep the same fields.
+type Event struct {
+	Urgent    bool
+	Timestamp int64
+	Kind      uint8
+	Source    int64
+	Handled   bool
+	Count     int32
+}
+
+// SplitAt cuts values in two at index. Appending to the first part
+// must not disturb the second. It must not copy the elements.
+func SplitAt(values []int, index int) (before, after []int) {
+	return values[:index], values[index:]
+}

@@ -1,0 +1,44 @@
+<p>Since Go 1.24, maps are based on a design called Swiss Tables. Older articles about “buckets” and “overflow buckets” describe the previous version.</p>
+<ul>
+<li>Entries live in <strong>groups</strong> of 8 slots. Each group has an 8-byte <strong>control word</strong>, one byte per slot.</li>
+<li>A control byte says whether the slot is empty, deleted or in use. If in use, it also stores 7 bits of the key’s hash.</li>
+<li>A lookup picks a group from the other 57 bits, then compares all 8 control bytes in one step. Only slots that match have their key compared.</li>
+<li>If the group has no match but has an empty slot, the key is absent. Otherwise the search moves to another group.</li>
+</ul>
+<h2>Growing</h2>
+<p>A map with up to 8 entries is a single group. After that come tables, which double when about 7/8 full, up to 1024 slots. Beyond that a table splits in two, and a directory uses the top bits of the hash to choose the table. Each growth step therefore moves only a limited number of entries.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"testing"
+)
+
+func fill(sizeHint, count int) testing.BenchmarkResult {
+	return testing.Benchmark(func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			squares := make(map[int]int, sizeHint)
+			for number := range count {
+				squares[number] = number * number
+			}
+		}
+	})
+}
+
+func main() {
+	growing, sized := fill(0, 10_000), fill(10_000, 10_000)
+	fmt.Println("growing:", growing, growing.MemString())
+	fmt.Println("sized:  ", sized, sized.MemString())
+}
+</pre>
+<h2>Deleting</h2>
+<p>If a full group lost an entry and the slot became empty, searches would stop there too early and miss keys stored further on. So the runtime leaves a <strong>tombstone</strong>, unless the group already had an empty slot. Your exercise has the same problem.</p>
+<h2>Consequences</h2>
+<ul>
+<li>Iteration order is random on purpose.</li>
+<li>A map does not shrink when you delete from it. Make a new one to give the memory back.</li>
+<li>Concurrent writes are not safe. The runtime tries to notice and stops the program.</li>
+</ul>
+<p>The source starts with an excellent long comment: <code>internal/runtime/maps/map.go</code>.</p>

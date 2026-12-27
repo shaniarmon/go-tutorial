@@ -1,0 +1,9 @@
+package exercise
+
+import "strconv"
+
+func AppendLabel(buffer []byte, name string, value int) []byte {
+	buffer = append(buffer, name...)
+	buffer = append(buffer, '=')
+	return strconv.AppendInt(buffer, int64(value), 10)
+}

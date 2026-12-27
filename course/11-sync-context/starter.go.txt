@@ -1,0 +1,15 @@
+package exercise
+
+import (
+	"context"
+	"errors"
+)
+
+// A Query looks something up and stops early if ctx is cancelled.
+type Query func(ctx context.Context) (string, error)
+
+// First runs all queries at once and returns the first success.
+// It returns only after every query has finished.
+func First(ctx context.Context, queries ...Query) (string, error) {
+	return "", errors.New("not written yet")
+}

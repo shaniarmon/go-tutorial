@@ -1,0 +1,56 @@
+<p>An interface lists methods. Any type with those methods satisfies it, automatically. The most useful interfaces are tiny: <code>io.Reader</code> and <code>io.Writer</code> have one method each, and most of the standard library connects through them.</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"io"
+	"os"
+	"strings"
+)
+
+type shouter struct{ inner io.Reader }
+
+func (s shouter) Read(buffer []byte) (int, error) {
+	count, err := s.inner.Read(buffer)
+	copy(buffer, strings.ToUpper(string(buffer[:count])))
+	return count, err
+}
+
+type Celsius float64
+
+func (c Celsius) String() string { return fmt.Sprintf("%.1f°C", float64(c)) }
+
+func main() {
+	io.Copy(os.Stdout, shouter{strings.NewReader("plain ascii text\n")})
+	fmt.Println(Celsius(21.5)) // fmt looks for a String method
+}
+</pre>
+<h2>Getting the concrete type back</h2>
+<pre class="run">
+package main
+
+import "fmt"
+
+func describe(value any) string {
+	switch typed := value.(type) {
+	case nil:
+		return "nothing"
+	case int:
+		return fmt.Sprint("a number, doubled: ", typed*2)
+	case fmt.Stringer:
+		return "something printable: " + typed.String()
+	default:
+		return fmt.Sprintf("a %T", typed)
+	}
+}
+
+func main() {
+	fmt.Println(describe(21))
+	fmt.Println(describe([]string{"go"}))
+	text, ok := any("hello").(string) // a single assertion
+	fmt.Println(text, ok)
+}
+</pre>
+<p><code>any</code> is the interface with no methods. A common guideline is to accept interfaces and return concrete types.</p>
+<div class="note"><p><strong>If you know Java:</strong> you can define an interface for someone else’s class after the fact. That often removes the need for adapters and mocking libraries.</p></div>

@@ -1,0 +1,41 @@
+package exercise
+
+type Object struct {
+	Name       string
+	References []*Object
+	marked     bool
+}
+
+type Heap struct {
+	Objects []*Object
+	Roots   []*Object
+}
+
+func (h *Heap) Collect() int {
+	var grey []*Object
+	mark := func(objects []*Object) {
+		for _, object := range objects {
+			if !object.marked {
+				object.marked = true
+				grey = append(grey, object)
+			}
+		}
+	}
+	mark(h.Roots)
+	for len(grey) > 0 {
+		last := grey[len(grey)-1]
+		grey = grey[:len(grey)-1]
+		mark(last.References)
+	}
+
+	var live []*Object
+	for _, object := range h.Objects {
+		if object.marked {
+			object.marked = false
+			live = append(live, object)
+		}
+	}
+	freed := len(h.Objects) - len(live)
+	h.Objects = live
+	return freed
+}

@@ -1,0 +1,20 @@
+package exercise
+
+import "testing"
+
+func TestIsPalindrome(t *testing.T) {
+	for text, want := range map[string]bool{
+		"A man, a plan, a canal: Panama": true,
+		"été":                            true,
+		"Été":                            true,
+		"топот":                          true,
+		"1221":                           true,
+		"":                               true,
+		"gopher":                         false,
+		"éa":                             false,
+	} {
+		if got := IsPalindrome(text); got != want {
+			t.Errorf("IsPalindrome(%q) = %v, want %v", text, got, want)
+		}
+	}
+}

@@ -1,0 +1,27 @@
+package exercise
+
+import "time"
+
+type Stopwatch struct {
+	laps []time.Duration
+}
+
+func (s *Stopwatch) Add(lap time.Duration) {
+	s.laps = append(s.laps, lap)
+}
+
+func (s *Stopwatch) Laps() int {
+	return len(s.laps)
+}
+
+func (s *Stopwatch) Total() time.Duration {
+	var total time.Duration
+	for _, lap := range s.laps {
+		total += lap
+	}
+	return total
+}
+
+func (s *Stopwatch) Reset() {
+	s.laps = nil
+}

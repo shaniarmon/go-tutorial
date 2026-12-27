@@ -1,0 +1,6 @@
+{"title":"Stack, heap and escape analysis","stage":"Internals","summary":"How the compiler decides where a value lives, and how to stop allocating.",
+"task":"<p><code>AppendLabel</code> writes text such as <code>cpu=42</code> onto a buffer. The current version is correct but allocates. Rewrite it so that it makes no allocations when the buffer has room.</p>",
+"revisit":["12-memory-layout","04-strings"],
+"hints":["<code>fmt</code> takes its arguments as <code>any</code> and builds a temporary string. Append the pieces straight to <code>buffer</code> instead.","<code>append(buffer, name...)</code> works with a string. <code>strconv.AppendInt</code> writes digits onto a byte slice."],
+"quiz":[{"ask":"What decides whether a variable goes on the heap?","options":["Whether you used <code>new</code> or <code>&</code>","Whether the compiler can prove it does not outlive the function","Its size alone"],"answer":1,"why":"<code>new</code> can end up on the stack and a plain variable on the heap. Size matters only for very large values."},
+{"ask":"A goroutine’s stack runs out of room. What happens?","options":["The program crashes at once","The runtime copies it to a larger stack","It continues on the heap"],"answer":1,"why":"Stacks start small and are copied to a bigger block, with pointers into them adjusted."}]}

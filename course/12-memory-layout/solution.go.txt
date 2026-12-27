@@ -1,0 +1,14 @@
+package exercise
+
+type Event struct {
+	Timestamp int64
+	Source    int64
+	Count     int32
+	Urgent    bool
+	Kind      uint8
+	Handled   bool
+}
+
+func SplitAt(values []int, index int) (before, after []int) {
+	return values[:index:index], values[index:]
+}

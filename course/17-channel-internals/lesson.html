@@ -1,0 +1,50 @@
+<p><code>make(chan T, size)</code> gives you a pointer to a runtime structure called <code>hchan</code>. Leaving out a few fields, it looks like this:</p>
+<pre>
+type hchan struct {
+	qcount   uint           // how many values are buffered
+	dataqsiz uint           // size of the ring buffer
+	buf      unsafe.Pointer // the ring buffer
+	closed   uint32
+	sendx    uint           // next position to write
+	recvx    uint           // next position to read
+	recvq    waitq          // goroutines waiting to receive
+	sendq    waitq          // goroutines waiting to send
+	lock     mutex
+}
+</pre>
+<h2>What a send does</h2>
+<ol>
+<li>Take the lock. If the channel is closed, panic.</li>
+<li>If a receiver is waiting, copy the value directly to it and make it runnable.</li>
+<li>Otherwise, if the buffer has room, copy the value in.</li>
+<li>Otherwise join <code>sendq</code> and park. The thread moves on to another goroutine.</li>
+</ol>
+<p>Receiving mirrors this. So a channel is not lock-free magic: it is a short critical section that cooperates with the scheduler.</p>
+<h2>select</h2>
+<p><code>select</code> locks all its channels in a consistent order, which avoids deadlock. If several cases are ready, it picks one at random. If none is, it queues on all of them, and the first one to fire wins.</p>
+<pre class="run">
+package main
+
+import "fmt"
+
+func main() {
+	left, right := make(chan int, 1000), make(chan int, 1000)
+	for number := range 1000 {
+		left &lt;- number
+		right &lt;- number
+	}
+	counts := map[string]int{}
+	for range 1000 {
+		select {
+		case &lt;-left:
+			counts["left"]++
+		case &lt;-right:
+			counts["right"]++
+		}
+	}
+	fmt.Println(counts, "still buffered:", len(left)+len(right))
+}
+</pre>
+<h2>Cost</h2>
+<p>Because every operation takes the lock, a mutex or an atomic is faster for guarding a simple counter. Send batches when single values are too fine-grained.</p>
+<p>Read <code>chansend</code> and <code>chanrecv</code> in <code>runtime/chan.go</code>. By now you can follow most of it.</p>

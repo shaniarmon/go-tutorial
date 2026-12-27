@@ -1,0 +1,26 @@
+<p>A Go program is made of packages. The one named <code>main</code>, with a function named <code>main</code>, is where a program starts. The type comes after the name, in variables and in functions.</p>
+<pre class="run">
+package main
+
+import "fmt"
+
+func divide(dividend, divisor int) (int, int) {
+	return dividend / divisor, dividend % divisor
+}
+
+func main() {
+	var count int       // declared, starts at 0
+	name := "gopher"    // type worked out from the value
+	const limit = 3     // fixed when the program is compiled
+
+	quotient, remainder := divide(17, 5)
+	fmt.Println(count, name, limit)
+	fmt.Println(quotient, remainder)
+}
+</pre>
+<h2>Zero values</h2>
+<p>Nothing is ever uninitialized. Numbers start at <code>0</code>, strings at <code>""</code>, booleans at <code>false</code>, and pointers, slices, maps, channels, functions and interfaces at <code>nil</code>. Good Go types are designed so their zero value is ready to use.</p>
+<h2>Several results</h2>
+<p>Functions often return a value together with an <code>ok</code> flag or an <code>error</code>. Use <code>_</code> to ignore a result. Unused variables and imports are compile errors, so ignoring one has to be deliberate.</p>
+<p>A final parameter written <code>numbers ...int</code> accepts any number of arguments and arrives as a slice.</p>
+<div class="note"><p><strong>If you know Java:</strong> there are no implicit numeric conversions, not even from <code>int</code> to <code>int64</code>. Write <code>int64(count)</code>. A name starting with a capital letter is visible outside its package; there is no <code>public</code> keyword.</p></div>

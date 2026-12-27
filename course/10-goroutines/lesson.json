@@ -1,0 +1,7 @@
+{"title":"Goroutines and channels","stage":"Everyday Go","summary":"Run things at the same time and pass values between them.",
+"task":"<p>Write <code>ParallelMap</code>. It applies <code>work</code> to every input with at most <code>limit</code> calls running at once, and returns the results in input order. The race detector is on.</p>",
+"race":true,"revisit":["03-slices-maps"],
+"hints":["Make the results slice first with <code>make([]Out, len(inputs))</code>. Different goroutines may safely write to different elements.","Start <code>limit</code> workers that receive indexes from a channel. Send every index, close the channel, then wait for the workers."],
+"quiz":[{"ask":"What does sending on an unbuffered channel do when nobody is receiving yet?","options":["Drops the value","Blocks until someone receives","Panics"],"answer":1,"why":"An unbuffered channel is a meeting point. Both sides have to be there."},
+{"ask":"Who should close a channel?","options":["The sender, when no more values will come","The receiver, when it has had enough","Whoever finishes last"],"answer":0,"why":"Sending on a closed channel panics, so only the side that sends knows when closing is safe."},
+{"ask":"What does receiving from a closed, empty channel give?","options":["It blocks forever","The zero value, immediately","A panic"],"answer":1,"why":"Use <code>value, ok := <-channel</code>, or <code>range</code>, to notice that it is closed."}]}

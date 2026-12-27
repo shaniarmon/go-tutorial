@@ -1,0 +1,5 @@
+{"title":"Control flow","stage":"Basics","summary":"One loop keyword, a friendlier switch, and defer.",
+"task":"<p>Write <code>CollatzSteps</code>. Starting from <code>number</code>, halve it if it is even, otherwise triple it and add one. Count the steps until it reaches 1. Return -1 if <code>number</code> is below 1.</p>",
+"hints":["A <code>for</code> with only a condition is Go’s while loop: <code>for number != 1 { … }</code>.","Handle the invalid input first and return early. Then <code>number%2 == 0</code> tells you which rule to apply."],
+"quiz":[{"ask":"After a matching <code>case</code> finishes in a Go <code>switch</code>, what happens?","options":["The next case runs unless you <code>break</code>","The switch ends","The compiler asks for a <code>break</code>"],"answer":1,"why":"Cases do not fall through. The rare opposite needs the keyword <code>fallthrough</code>."},
+{"ask":"Two calls are deferred: first A, then B. In what order do they run?","options":["A, then B","B, then A","At the same time"],"answer":1,"why":"Deferred calls run last in, first out, when the surrounding function returns."}]}

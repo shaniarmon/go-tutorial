@@ -1,0 +1,17 @@
+package exercise
+
+import "fmt"
+
+type ValidationError struct{ Reason string }
+
+func (v *ValidationError) Error() string { return fmt.Sprintf("invalid name: %s", v.Reason) }
+
+func Validate(name string) error {
+	if name == "" {
+		return &ValidationError{Reason: "empty"}
+	}
+	if len(name) > 20 {
+		return &ValidationError{Reason: "too long"}
+	}
+	return nil
+}

@@ -1,0 +1,41 @@
+package exercise
+
+import "testing"
+
+func correct(number int) int {
+	if number < 0 {
+		return -number
+	}
+	return number
+}
+
+func TestAcceptsCorrectFunction(t *testing.T) {
+	if err := CheckAbs(correct); err != nil {
+		t.Errorf("a correct function was rejected: %v", err)
+	}
+}
+
+func TestCatchesBrokenFunctions(t *testing.T) {
+	for name, broken := range map[string]func(int) int{
+		"returns its input unchanged": func(number int) int { return number },
+		"always negates":              func(number int) int { return -number },
+		"always returns 1":            func(int) int { return 1 },
+		"gets -1 wrong": func(number int) int {
+			if number < -1 {
+				return -number
+			}
+			return number
+		},
+		"gets 0 wrong": func(number int) int {
+			if number == 0 {
+				return 1
+			}
+			return correct(number)
+		},
+		"loses large numbers": func(number int) int { return correct(int(int16(number))) },
+	} {
+		if CheckAbs(broken) == nil {
+			t.Errorf("your check accepted a function that %s", name)
+		}
+	}
+}

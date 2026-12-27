@@ -1,0 +1,25 @@
+package exercise
+
+import (
+	"errors"
+	"strings"
+	"testing"
+)
+
+func TestGoodName(t *testing.T) {
+	if err := Validate("gopher"); err != nil {
+		t.Errorf("Validate(\"gopher\") returned a non-nil error holding %T(nil)", err)
+	}
+}
+
+func TestBadNames(t *testing.T) {
+	for name, reason := range map[string]string{"": "empty", strings.Repeat("x", 21): "too long"} {
+		err := Validate(name)
+		var problem *ValidationError
+		if !errors.As(err, &problem) || problem == nil {
+			t.Errorf("Validate(%q) = %v, want a *ValidationError", name, err)
+		} else if problem.Reason != reason {
+			t.Errorf("Validate(%q) reason = %q, want %q", name, problem.Reason, reason)
+		}
+	}
+}

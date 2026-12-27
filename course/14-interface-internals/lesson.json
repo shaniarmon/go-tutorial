@@ -1,0 +1,6 @@
+{"title":"Inside an interface value","stage":"Internals","summary":"Two words, method tables, and the nil that is not nil.",
+"task":"<p><code>Validate</code> has a famous Go bug: it reports an error even for a good name. Fix it without changing its signature or the <code>*ValidationError</code> type.</p>",
+"revisit":["07-interfaces","06-errors"],
+"hints":["The function returns an interface. What is its type word after <code>return problem</code>, when <code>problem</code> is a nil <code>*ValidationError</code>?","Return a literal <code>nil</code> on the success path, and the concrete error only when there is one."],
+"quiz":[{"ask":"When is an interface value equal to <code>nil</code>?","options":["When the pointer inside it is nil","Only when both its type and its data are empty"],"answer":1,"why":"A nil <code>*T</code> stored in an interface still has the type <code>*T</code>, so the interface is not nil."},
+{"ask":"What does an itab hold?","options":["The value itself","The interface type, the concrete type, and the matching method addresses","A list of every type in the program"],"answer":1,"why":"It is built once for each pair of interface and concrete type, and then reused."}]}

@@ -1,0 +1,39 @@
+<p>The runtime multiplexes many goroutines onto a few operating system threads. Three letters appear all over its source:</p>
+<ul>
+<li><strong>G</strong>: a goroutine, with its stack and state.</li>
+<li><strong>M</strong>: a machine, meaning an OS thread.</li>
+<li><strong>P</strong>: a processor, meaning permission to run Go code plus a local run queue. There are <code>GOMAXPROCS</code> of them, by default one per available CPU.</li>
+</ul>
+<p>An M must hold a P to run a G. Each P has a queue of up to 256 goroutines, so most scheduling needs no global lock. A newly started goroutine goes into a special “run next” place, which keeps related goroutines close together.</p>
+<h2>Finding work</h2>
+<p>A P with nothing to do checks the global queue and the network poller, then picks other Ps in random order and steals half of one’s queue. It also checks the global queue now and then while busy, so nothing there starves.</p>
+<h2>When a goroutine stops running</h2>
+<ul>
+<li><strong>It blocks</strong> on a channel, mutex, timer or the network: only the G is parked. Switching to another G does not involve the kernel.</li>
+<li><strong>It enters a long system call:</strong> the M is stuck, so the P is handed to another M.</li>
+<li><strong>It runs for more than about 10 ms:</strong> a monitor thread asks it to yield, with a signal if necessary. Tight loops cannot hog a P.</li>
+</ul>
+<p>This prints the scheduler’s own view every 50 ms: threads, idle Ps, and queue lengths.</p>
+<pre class="run" data-mode="schedtrace">
+package main
+
+import (
+	"runtime"
+	"sync"
+	"time"
+)
+
+func main() {
+	runtime.GOMAXPROCS(4)
+	var group sync.WaitGroup
+	for range 200 {
+		group.Go(func() {
+			for started := time.Now(); time.Since(started) &lt; 3*time.Millisecond; {
+			}
+		})
+	}
+	group.Wait()
+}
+</pre>
+<p>In each <code>SCHED</code> line, <code>runqueue</code> is the global queue and the numbers in brackets are the local queues.</p>
+<div class="note"><p><strong>If you know Java:</strong> virtual threads use the same idea, with carrier threads from a work-stealing <code>ForkJoinPool</code>. Go’s scheduler also interrupts goroutines that run too long.</p></div>

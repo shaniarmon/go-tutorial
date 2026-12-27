@@ -1,0 +1,22 @@
+package exercise
+
+import "sync"
+
+func ParallelMap[In, Out any](inputs []In, limit int, work func(In) Out) []Out {
+	results := make([]Out, len(inputs))
+	indexes := make(chan int)
+	var workers sync.WaitGroup
+	for range limit {
+		workers.Go(func() {
+			for index := range indexes {
+				results[index] = work(inputs[index])
+			}
+		})
+	}
+	for index := range inputs {
+		indexes <- index
+	}
+	close(indexes)
+	workers.Wait()
+	return results
+}

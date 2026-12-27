@@ -1,0 +1,42 @@
+<p>An interface value is two words. For <code>any</code>, they are a pointer to the concrete type and a pointer to the data. For an interface with methods, the first word points to an <em>itab</em> instead:</p>
+<pre>
+itab
+  Inter  the interface type
+  Type   the concrete type
+  Hash   a copy of the type's hash, used by type switches
+  Fun    addresses of the concrete methods, in the interface's order
+</pre>
+<p>Calling <code>writer.Write(data)</code> loads the address from <code>Fun</code> and jumps to it. There is no lookup by name. The indirect call is cheap, but it can prevent inlining, and what you pass may escape.</p>
+<p>This example peeks at the two words with <code>unsafe</code>. It is for looking only:</p>
+<pre class="run">
+package main
+
+import (
+	"fmt"
+	"unsafe"
+)
+
+type words struct{ typeWord, dataWord unsafe.Pointer }
+
+type failure struct{}
+
+func (*failure) Error() string { return "failure" }
+
+func show(label string, err error) {
+	inside := *(*words)(unsafe.Pointer(&amp;err))
+	fmt.Printf("%-12s type set: %-5v data set: %-5v err == nil: %v\n",
+		label, inside.typeWord != nil, inside.dataWord != nil, err == nil)
+}
+
+func main() {
+	var missing *failure
+	show("nil error", nil)
+	show("nil pointer", missing)
+	show("real error", &amp;failure{})
+}
+</pre>
+<h2>The nil that is not nil</h2>
+<p>The middle line is the trap. The data is nil, but the interface knows the type is <code>*failure</code>, so it does not equal nil. This happens when a function declares a concrete error pointer and returns it as <code>error</code>.</p>
+<h2>Boxing</h2>
+<p>The data word is a pointer, so putting an int into an <code>any</code> may allocate. The runtime avoids it for constants and for single-byte values, and the compiler avoids it when the value does not escape.</p>
+<div class="note"><p><strong>If you know Java:</strong> a Java object carries its type in its header. In Go the type travels with the interface value, so a plain struct has no header at all.</p></div>

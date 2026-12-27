@@ -1,0 +1,41 @@
+<p>Go’s collector is concurrent: it does most of its work while your program runs. It does not move objects, and it is not generational. It frees whatever cannot be reached from the <strong>roots</strong>, which are globals and goroutine stacks.</p>
+<h2>Three colors</h2>
+<ul>
+<li><strong>White:</strong> not seen yet. Whatever is still white at the end is garbage.</li>
+<li><strong>Grey:</strong> reached, but its pointers have not been followed yet.</li>
+<li><strong>Black:</strong> reached, and its pointers have been followed.</li>
+</ul>
+<p>Marking takes a grey object, turns what it points to grey, and turns it black, until no grey is left. If your code hid a white object behind a black one in the meantime, it would be freed by mistake. The <strong>write barrier</strong>, switched on only while marking, prevents that.</p>
+<h2>One cycle</h2>
+<ol>
+<li>A very short pause switches on the write barrier.</li>
+<li>Marking runs alongside your program, using about a quarter of the CPU. Goroutines that allocate a lot must help.</li>
+<li>Another very short pause ends marking.</li>
+<li>Sweeping reclaims memory gradually, as new allocations need it.</li>
+</ol>
+<p>Since Go 1.26 marking uses a design called Green Tea by default. It scans small objects a block of memory at a time, which suits CPU caches better. The three-color idea is unchanged.</p>
+<pre class="run" data-mode="gctrace">
+package main
+
+import "fmt"
+
+var keep [][]byte
+
+func main() {
+	for round := range 2000 {
+		block := make([]byte, 100_000)
+		if round%20 == 0 {
+			keep = append(keep, block) // the rest becomes garbage
+		}
+	}
+	fmt.Println("kept", len(keep), "blocks")
+}
+</pre>
+<p>In each <code>gc</code> line, <code>4->4->0 MB</code> means the heap size when the cycle began, when marking ended, and how much of it was live. The <code>goal</code> is the size it was aiming for.</p>
+<h2>Two settings</h2>
+<ul>
+<li><code>GOGC</code>, 100 by default, is how much the heap may grow before the next cycle finishes. Higher means less CPU and more memory.</li>
+<li><code>GOMEMLIMIT</code> is a soft limit on total memory. It helps in containers. Set too low, it makes the collector run constantly.</li>
+</ul>
+<p>The best tuning is usually to allocate less, as in the escape analysis lesson. Use <code>go tool pprof</code> to see where allocations come from.</p>
+<div class="note"><p><strong>If you know Java:</strong> there is no menu of collectors and hardly any flags. Because objects never move, there is no compaction, and allocation uses size classes with per-P caches instead of bumping a pointer.</p></div>

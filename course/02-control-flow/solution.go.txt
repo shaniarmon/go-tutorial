@@ -1,0 +1,17 @@
+package exercise
+
+func CollatzSteps(number int) int {
+	if number < 1 {
+		return -1
+	}
+	steps := 0
+	for number != 1 {
+		if number%2 == 0 {
+			number /= 2
+		} else {
+			number = 3*number + 1
+		}
+		steps++
+	}
+	return steps
+}

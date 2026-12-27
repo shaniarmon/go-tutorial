@@ -1,0 +1,18 @@
+package exercise
+
+import "unicode"
+
+func IsPalindrome(text string) bool {
+	var kept []rune
+	for _, letter := range text {
+		if unicode.IsLetter(letter) || unicode.IsDigit(letter) {
+			kept = append(kept, unicode.ToLower(letter))
+		}
+	}
+	for index := range len(kept) / 2 {
+		if kept[index] != kept[len(kept)-1-index] {
+			return false
+		}
+	}
+	return true
+}

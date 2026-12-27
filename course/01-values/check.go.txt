@@ -1,0 +1,22 @@
+package exercise
+
+import "testing"
+
+func TestMinMax(t *testing.T) {
+	for _, test := range []struct {
+		numbers           []int
+		smallest, largest int
+		ok                bool
+	}{
+		{[]int{3, 1, 2}, 1, 3, true},
+		{[]int{-5, -9}, -9, -5, true},
+		{[]int{7}, 7, 7, true},
+		{nil, 0, 0, false},
+	} {
+		smallest, largest, ok := MinMax(test.numbers...)
+		if smallest != test.smallest || largest != test.largest || ok != test.ok {
+			t.Errorf("MinMax(%v) = %d, %d, %v; want %d, %d, %v",
+				test.numbers, smallest, largest, ok, test.smallest, test.largest, test.ok)
+		}
+	}
+}

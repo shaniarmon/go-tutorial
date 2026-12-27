@@ -1,0 +1,76 @@
+<p>Use a channel to hand something over, and a mutex to protect something shared. A data race is two goroutines touching the same memory at once, with at least one writing. Go’s memory model gives you very little to rely on when that happens. Run this to see the race detector at work:</p>
+<pre class="run" data-mode="race" data-fails>
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func main() {
+	total := 0
+	var group sync.WaitGroup
+	for range 100 {
+		group.Go(func() { total++ })
+	}
+	group.Wait()
+	fmt.Println(total)
+}
+</pre>
+<p>The report names both lines and the program exits with an error. Three fixes: guard <code>total</code> with a <code>sync.Mutex</code>, make it an <code>atomic.Int64</code>, or have one goroutine own it.</p>
+<pre class="run" data-mode="race">
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+type Counter struct {
+	mutex sync.Mutex // guards total
+	total int
+}
+
+func (c *Counter) Increment() {
+	c.mutex.Lock()
+	defer c.mutex.Unlock()
+	c.total++
+}
+
+func main() {
+	var counter Counter
+	var group sync.WaitGroup
+	for range 100 {
+		group.Go(counter.Increment)
+	}
+	group.Wait()
+	fmt.Println(counter.total)
+}
+</pre>
+<h2>Context</h2>
+<p>A <code>context.Context</code> carries a deadline and a cancellation signal through a chain of calls. Pass it as the first argument, and always call the <code>cancel</code> function you get back.</p>
+<pre class="run">
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+func slowQuery(ctx context.Context) error {
+	select {
+	case &lt;-time.After(time.Second):
+		return nil
+	case &lt;-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	fmt.Println(slowQuery(ctx))
+}
+</pre>
+<div class="note"><p><strong>If you know Java:</strong> <code>sync.Mutex</code> is not reentrant. Locking it twice in one goroutine deadlocks. There is no <code>volatile</code>; use <code>sync/atomic</code>.</p></div>

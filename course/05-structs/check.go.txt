@@ -1,0 +1,26 @@
+package exercise
+
+import (
+	"testing"
+	"time"
+)
+
+func TestStopwatch(t *testing.T) {
+	var watch Stopwatch
+	watch.Add(2 * time.Second)
+	watch.Add(500 * time.Millisecond)
+	if got := watch.Laps(); got != 2 {
+		t.Errorf("after two laps, Laps() = %d, want 2", got)
+	}
+	if got, want := watch.Total(), 2500*time.Millisecond; got != want {
+		t.Errorf("Total() = %v, want %v", got, want)
+	}
+	watch.Reset()
+	if watch.Laps() != 0 || watch.Total() != 0 {
+		t.Errorf("after Reset, Laps() = %d and Total() = %v, want 0 and 0s", watch.Laps(), watch.Total())
+	}
+	watch.Add(time.Second)
+	if got := watch.Total(); got != time.Second {
+		t.Errorf("after Reset and one more lap, Total() = %v, want 1s", got)
+	}
+}

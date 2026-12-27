@@ -1,0 +1,19 @@
+package exercise
+
+// A Processor has a local queue of goroutine names, front first.
+type Processor struct {
+	Queue []string
+}
+
+// A Scheduler has several processors and one global queue.
+type Scheduler struct {
+	Global     []string
+	Processors []*Processor
+}
+
+// Next picks what processor id runs next, and removes it from its queue.
+// It returns false if there is no work anywhere.
+// Look for victims to steal from in index order.
+func (s *Scheduler) Next(id int) (string, bool) {
+	return "", false
+}
